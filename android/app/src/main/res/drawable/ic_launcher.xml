@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用图标：暖橙圆角底 + 白碗 + 热气 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 圆角背景 -->
+    <path
+        android:fillColor="#E2574C"
+        android:pathData="M20,0 L88,0 A20,20 0 0 1 108,20 L108,88 A20,20 0 0 1 88,108 L20,108 A20,20 0 0 1 0,88 L0,20 A20,20 0 0 1 20,0 Z" />
+
+    <!-- 碗（白色半圆） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,60 L86,60 A32,32 0 0 1 22,60 Z" />
+
+    <!-- 碗沿 -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:fillColor="#00000000"
+        android:pathData="M22,60 L86,60" />
+
+    <!-- 热气 -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M42,42 C42,32 48,32 48,22 C48,32 54,32 54,22 C54,32 60,32 60,22" />
+
+</vector>

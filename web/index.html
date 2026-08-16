@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像老乡鸡那样做饭 · 指南 · 抽卡 · 菜品库</title>
+<style>
+:root{
+  --bg:#fdf6ec; --card:#ffffff; --ink:#3d2b1f; --ink2:#7a6655; --line:#efe3d3;
+  --primary:#e2574c; --primary-d:#c33f35; --accent:#f6b83d;
+  --gold:#f5b83d; --gold-bg:#fff7e0;
+  --purple:#9b59d0; --purple-bg:#f3e9fb;
+  --blue:#4a90d9; --blue-bg:#e8f1fb;
+  --gray:#9aa0a6; --gray-bg:#f1f1f3;
+  --green:#3d9a5f; --green-bg:#e6f6ec;
+  --r:16px; --shadow:0 6px 24px rgba(120,80,40,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#dcc9b0;border-radius:5px}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(253,246,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.5px;user-select:none}
+.logo .chick{font-size:26px}
+.logo small{display:block;font-size:10.5px;font-weight:500;color:var(--ink2);letter-spacing:1px}
+nav.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav.tabs button{padding:9px 16px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--ink2);transition:.2s;display:flex;align-items:center;gap:6px}
+nav.tabs button:hover{background:#f7e9d8;color:var(--ink)}
+nav.tabs button.on{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(226,87,76,.35)}
+nav.tabs button .dot{font-size:9px;vertical-align:2px}
+
+/* ---------- 主区 ---------- */
+main{max-width:1100px;margin:0 auto;padding:22px 16px 80px}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.section-title{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px}
+.section-title h2{font-size:21px}
+.section-title span{color:var(--ink2);font-size:13px}
+
+/* ---------- 通用卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink2);transition:.15s;white-space:nowrap}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip.small{padding:4px 10px;font-size:12px}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.5px}
+.badge.ssr{background:var(--gold-bg);color:#a06b00;border:1px solid #f2d489}
+.badge.sr{background:var(--purple-bg);color:#7b3fb3;border:1px solid #dcbfef}
+.badge.r{background:var(--blue-bg);color:#2f6fae;border:1px solid #bcd7f3}
+.badge.n{background:var(--gray-bg);color:#6d7175;border:1px solid #dfe1e4}
+.badge.diff{background:var(--green-bg);color:#267a47;border:1px solid #b5e3c6}
+.badge.cat{background:#fdf0d9;color:#a36a14;border:1px solid #f0d9a8}
+
+/* ---------- 指南页 ---------- */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:42px 34px;color:#fff;background:linear-gradient(135deg,#e2574c 0%,#d9443a 45%,#c0392b 100%);box-shadow:0 14px 40px rgba(200,70,50,.35)}
+.hero::after{content:"🐔";position:absolute;right:22px;bottom:-14px;font-size:120px;opacity:.16;transform:rotate(-8deg)}
+.hero h1{font-size:34px;letter-spacing:1px;margin-bottom:8px}
+.hero p{font-size:15px;opacity:.95;max-width:640px}
+.hero .stats{display:flex;gap:26px;margin-top:22px;flex-wrap:wrap}
+.hero .stats div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 18px;text-align:center;min-width:96px}
+.hero .stats b{display:block;font-size:24px}
+.hero .stats span{font-size:12px;opacity:.9}
+
+.warn{background:#fff6e5;border:1.5px dashed #e8b64c;border-radius:14px;padding:16px 18px;margin-top:18px;display:flex;gap:12px;align-items:flex-start}
+.warn .ic{font-size:24px;line-height:1.2}
+.warn b{color:#9a6b00}
+
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:6px}
+.guide-item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.guide-item h3{font-size:16.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.guide-item h3 .n{display:inline-flex;width:24px;height:24px;border-radius:8px;background:var(--primary);color:#fff;font-size:13px;align-items:center;justify-content:center;flex:none}
+.guide-item p{font-size:14px;color:var(--ink2)}
+.guide-item ul{padding-left:18px;font-size:14px;color:var(--ink2)}
+.guide-item li{margin:4px 0}
+.guide-item .tip{font-size:13px;color:#a06b00;background:var(--gold-bg);border-radius:8px;padding:8px 10px;margin-top:10px}
+
+.cat-guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cat-guide .cg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.18s}
+.cat-guide .cg:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--primary)}
+.cat-guide .cg h4{font-size:15px;margin-bottom:5px}
+.cat-guide .cg p{font-size:13px;color:var(--ink2)}
+.cat-guide .cg .cnt{font-size:11.5px;color:var(--primary);font-weight:700}
+
+.dish-row{display:flex;gap:14px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:.18s;box-shadow:var(--shadow)}
+.dish-row:hover{transform:translateY(-2px);border-color:var(--primary)}
+.dish-row img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.dish-row .ph{width:64px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;background:var(--gold-bg)}
+.dish-row .info{flex:1;min-width:0}
+.dish-row .name{font-weight:700;font-size:15px}
+.dish-row .meta{font-size:12px;color:var(--ink2);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.today-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:999px;font-size:15px;font-weight:700;transition:.18s;border:none}
+.btn.primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(226,87,76,.35)}
+.btn.primary:hover{background:var(--primary-d);transform:translateY(-2px)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn.gold{background:linear-gradient(135deg,#ffd97a,#f5b83d);color:#6b4a00;box-shadow:0 6px 18px rgba(245,184,61,.4)}
+.btn.gold:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ---------- 菜品库 ---------- */
+.lib-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;position:sticky;top:64px;z-index:20;background:var(--bg);padding:8px 0}
+.searchbox{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 16px}
+.searchbox input{flex:1;border:none;outline:none;font-size:14.5px;background:none}
+.searchbox:focus-within{border-color:var(--primary)}
+.lib-filters{display:flex;gap:8px;flex-wrap:wrap}
+select.sel{padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink);outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:.2s;position:relative;box-shadow:var(--shadow)}
+.dcard:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(120,80,40,.18)}
+.dcard .pic{height:132px;background:linear-gradient(135deg,#fdf0d9,#f6e3c4);display:flex;align-items:center;justify-content:center;position:relative}
+.dcard .pic img{width:100%;height:100%;object-fit:cover}
+.dcard .pic .ph{font-size:46px}
+.dcard .pic .rb{position:absolute;top:8px;left:8px}
+.dcard .fav{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:.15s}
+.dcard .fav:hover{transform:scale(1.15)}
+.dcard .body{padding:11px 13px 13px}
+.dcard .name{font-weight:700;font-size:14.5px;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcard .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2)}
+.empty{padding:60px 20px;text-align:center;color:var(--ink2)}
+.empty .big{font-size:52px;margin-bottom:10px}
+
+/* ---------- 详情抽屉 ---------- */
+.mask{position:fixed;inset:0;background:rgba(40,25,10,.45);backdrop-filter:blur(3px);z-index:100;opacity:0;pointer-events:none;transition:.25s}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--bg);z-index:101;transform:translateX(105%);transition:.3s cubic-bezier(.2,.8,.25,1);overflow-y:auto;box-shadow:-10px 0 40px rgba(0,0,0,.18)}
+.drawer.on{transform:none}
+.drawer .dtop{position:relative;height:220px;background:linear-gradient(135deg,#fdf0d9,#f0d9a8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.drawer .dtop img{width:100%;height:100%;object-fit:cover}
+.drawer .dtop .ph{font-size:84px}
+.drawer .dtop .close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.drawer .dbody{padding:20px 22px 40px}
+.drawer h2{font-size:23px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.drawer .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.drawer h3{font-size:16px;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.drawer h3::before{content:"";width:4px;height:16px;background:var(--primary);border-radius:2px}
+.ings li{list-style:none;padding:7px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:14px;display:flex;align-items:center;gap:8px}
+.ings li::before{content:"●";color:var(--accent);font-size:8px;flex:none}
+.step-group{margin-bottom:14px}
+.step-group .gh{font-size:13.5px;font-weight:700;color:var(--primary);margin-bottom:6px}
+.step-line{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.step-line:last-child{border-bottom:none}
+.step-line .sn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step-line.done .sn{background:var(--green)}
+.step-line.done .st{text-decoration:line-through;color:var(--ink2)}
+.step-line .st{flex:1;cursor:pointer;user-select:none}
+.note-box{background:#fff6e5;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#7a5a1a;margin-top:10px}
+.drawer .favbtn{margin-top:18px;width:100%}
+
+/* ---------- 抽卡页 ---------- */
+.gacha-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.gstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow)}
+.gstat .lab{font-size:12px;color:var(--ink2)}
+.gstat .val{font-size:22px;font-weight:800}
+.gstat .val small{font-size:12px;font-weight:600;color:var(--ink2)}
+.gstat .sub{font-size:11.5px;color:var(--ink2)}
+.gstat.gold{background:linear-gradient(135deg,#fff7e0,#ffe9b8);border-color:#f2d489}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.rates .r{text-align:center;padding:8px 4px;border-radius:12px;font-size:12px}
+.rates .r b{display:block;font-size:15px}
+.rates .r.ssr{background:var(--gold-bg);color:#a06b00}
+.rates .r.sr{background:var(--purple-bg);color:#7b3fb3}
+.rates .r.r{background:var(--blue-bg);color:#2f6fae}
+.rates .r.n{background:var(--gray-bg);color:#6d7175}
+.gacha-stage{position:relative;border-radius:22px;padding:34px 20px;text-align:center;color:#fff;background:linear-gradient(160deg,#2d1b0e 0%,#4a2c14 55%,#2d1b0e 100%);overflow:hidden;box-shadow:0 16px 50px rgba(60,30,5,.35)}
+.gacha-stage::before{content:"✨";position:absolute;top:14px;left:26px;font-size:26px;opacity:.35}
+.gacha-stage::after{content:"🥢";position:absolute;bottom:14px;right:26px;font-size:26px;opacity:.35}
+.gacha-stage h2{font-size:22px;letter-spacing:2px;margin-bottom:4px;text-shadow:0 2px 12px rgba(255,200,90,.35)}
+.gacha-stage .sub{font-size:13px;opacity:.75;margin-bottom:22px}
+.gacha-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.gacha-btns .btn{min-width:150px}
+.gacha-btns .cost{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px}
+.free-note{font-size:12.5px;color:#ffd97a;margin-top:12px}
+.recent-title{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.rcard{border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;transition:.15s;background:var(--card);border:1px solid var(--line)}
+.rcard:hover{transform:translateY(-3px)}
+.rcard .e{font-size:30px}
+.rcard .n{font-size:12.5px;font-weight:700;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard .t{font-size:10.5px;color:var(--ink2)}
+.rcard.ssr{border-color:#f2d489;background:linear-gradient(160deg,#fffdf5,#fff3d0)}
+.rcard.sr{border-color:#dcbfef;background:linear-gradient(160deg,#fdfaff,#f3e9fb)}
+.rcard.r{border-color:#bcd7f3;background:#eef6fe}
+.rcard.n{border-color:#dfe1e4;background:#f6f6f7}
+
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.album .ac{border-radius:14px;padding:10px;text-align:center;position:relative;border:1px solid var(--line);background:var(--card);transition:.15s;cursor:pointer}
+.album .ac:hover{transform:translateY(-3px)}
+.album .ac .e{font-size:28px;filter:grayscale(0)}
+.album .ac.locked{opacity:.45;filter:grayscale(1)}
+.album .ac.locked .e{filter:grayscale(1);opacity:.5}
+.album .ac .n{font-size:11.5px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.album .ac .rk{position:absolute;top:6px;right:8px;font-size:11px}
+
+/* ---------- 抽卡动画遮罩 ---------- */
+.gacha-mask{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#3a2410,#120a04 75%);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+.gacha-mask.on{display:flex}
+.beam{position:absolute;top:-20%;left:50%;width:3px;height:140%;background:linear-gradient(#ffd97a,#fff,transparent);transform-origin:top;opacity:0}
+.beam.b1{transform:rotate(-30deg)}.beam.b2{transform:rotate(-15deg)}.beam.b3{transform:rotate(0)}.beam.b4{transform:rotate(15deg)}.beam.b5{transform:rotate(30deg)}
+.gacha-mask.ssr .beam{opacity:.9;animation:beam 1.4s ease-in-out infinite;filter:drop-shadow(0 0 8px #ffd97a)}
+.gacha-mask.sr .beam{opacity:.6;background:linear-gradient(#d9a7ff,#fff,transparent);animation:beam 1.4s ease-in-out infinite}
+@keyframes beam{0%,100%{opacity:.15;scale:1 .8}50%{opacity:1;scale:1 1}}
+.reveal-card{width:210px;height:300px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1.1)}
+.reveal-card .face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;overflow:hidden}
+.reveal-card .front{background:linear-gradient(160deg,#6b3d15,#3a2010);border:2px solid #8a5a22}
+.reveal-card .front .q{font-size:52px;animation:q 1.2s ease infinite}
+@keyframes q{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.reveal-card .front .qt{color:#f0d9a8;font-size:13px;letter-spacing:3px}
+.reveal-card .back{transform:rotateY(180deg);border:2px solid var(--line);background:var(--card)}
+.reveal-card .back img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+.reveal-card .back .ph{width:100%;height:150px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:64px;background:var(--gold-bg)}
+.reveal-card .back .nm{font-size:17px;font-weight:800;text-align:center;line-height:1.3}
+.reveal-card .back .rk{font-size:11.5px}
+.reveal-card.flip{transform:rotateY(180deg)}
+.gacha-mask.ssr .reveal-card .back{border-color:#f5b83d;box-shadow:0 0 40px rgba(245,184,61,.55)}
+.gacha-mask.sr .reveal-card .back{border-color:#b06be0;box-shadow:0 0 34px rgba(176,107,224,.5)}
+.reveal-info{margin-top:24px;text-align:center;color:#fff;min-height:70px}
+.reveal-info .new{font-size:14px;color:#ffd97a;font-weight:700;letter-spacing:2px}
+.reveal-info .nm{font-size:20px;font-weight:800;margin:2px 0}
+.reveal-info .rate{font-size:13px;opacity:.85}
+.reveal-btns{display:flex;gap:10px;margin-top:18px}
+.ten-pips{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.ten-pips .pip{width:34px;height:44px;border-radius:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(255,255,255,.85);font-weight:700}
+.ten-pips .pip.hit{background:var(--gold-bg);color:#a06b00;border-color:#f5b83d;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(50,30,10,.92);color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;z-index:300;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{margin-top:46px;text-align:center;color:var(--ink2);font-size:12.5px;padding:18px;border-top:1px solid var(--line)}
+footer a{color:var(--primary);text-decoration:none}
+
+@media(max-width:640px){
+  .topbar{gap:8px;padding:8px 12px}
+  .logo{font-size:15px}
+  .logo .chick{font-size:22px}
+  .logo small{font-size:9px;letter-spacing:.5px}
+  nav.tabs{margin-left:0;width:100%;gap:4px}
+  nav.tabs button{flex:1;padding:11px 4px;font-size:13px;justify-content:center;min-height:46px;border-radius:12px}
+  main{padding:16px 12px 60px}
+  .hero{padding:26px 18px}
+  .hero h1{font-size:24px}
+  .hero p{font-size:13.5px}
+  .hero::after{font-size:80px;opacity:.12}
+  .hero .stats{gap:8px;margin-top:16px}
+  .hero .stats div{min-width:0;flex:1;padding:8px 6px}
+  .hero .stats b{font-size:19px}
+  .hero .stats span{font-size:11px}
+  .warn{font-size:13px;padding:13px 14px}
+  .section-title{margin:24px 0 12px}
+  .section-title h2{font-size:18px}
+  .guide-grid{grid-template-columns:1fr;gap:12px}
+  .cat-guide{grid-template-columns:repeat(2,1fr);gap:10px}
+  .cat-guide .cg{padding:12px}
+  .today-list{grid-template-columns:1fr}
+  .lib-tools{top:118px;gap:8px;padding:6px 0}
+  .searchbox{min-width:160px;padding:9px 14px}
+  .lib-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;width:100%}
+  .chip{padding:8px 11px;font-size:12.5px;flex:none}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .dcard .pic{height:108px}
+  .dcard .body{padding:9px 11px 11px}
+  .dcard .name{font-size:13.5px}
+  .btn{padding:12px 16px;min-height:46px;font-size:14.5px}
+  .drawer{width:100vw}
+  .drawer .dtop{height:180px}
+  .drawer .dbody{padding:16px 16px 36px}
+  .gstat{padding:11px 13px}
+  .gstat .val{font-size:19px}
+  .gacha-btns{gap:8px}
+  .gacha-btns .btn{min-width:0;flex:1;padding:13px 8px;font-size:13.5px;border-radius:14px}
+  .gacha-btns .btn .cost{font-size:10.5px}
+  .rates{grid-template-columns:repeat(2,1fr);gap:6px}
+  .gacha-stage{padding:28px 14px}
+  .reveal-card{width:170px;height:248px}
+  .reveal-card .back img,.reveal-card .back .ph{height:120px}
+  .reveal-card .back .nm{font-size:15px}
+  .ten-pips .pip{width:28px;height:38px;font-size:8px}
+  .recent{grid-template-columns:repeat(4,1fr);gap:8px}
+  .album{grid-template-columns:repeat(3,1fr);gap:8px}
+  .album .ac .n{font-size:10.5px}
+  .dish-row img,.dish-row .ph{width:56px;height:56px}
+  .dish-row{padding:10px 12px}
+  .dish-row .name{font-size:14px}
+  .step-line{font-size:13.5px}
+  .ings li{font-size:13px}
+  .reveal-btns .btn{min-width:0;padding:11px 14px;font-size:13.5px}
+}
+@media(max-width:400px){
+  .hero h1{font-size:21px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .dcard .pic{height:96px}
+  .album{grid-template-columns:repeat(3,1fr)}
+  .recent{grid-template-columns:repeat(4,1fr)}
+  .reveal-card{width:152px;height:222px}
+  .reveal-card .back img,.reveal-card .back .ph{height:106px}
+  .gacha-stage h2{font-size:19px}
+  .rates .r{font-size:11px}
+  .rates .r b{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="logo"><span class="chick">🐔</span><span>像老乡鸡那样做饭<small>Cook Like HOC · 指南 · 抽卡 · 菜品库</small></span></div>
+    <nav class="tabs">
+      <button id="tab-guide" class="on" onclick="switchView('guide')">📖 做菜指南</button>
+      <button id="tab-library" onclick="switchView('library')">🥘 菜品库 <span class="dot" id="lib-count"></span></button>
+      <button id="tab-gacha" onclick="switchView('gacha')">🎴 抽卡食堂 <span class="dot" id="gacha-new"></span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= 指南 ================= -->
+<section id="view-guide" class="view on">
+  <div class="hero">
+    <h1>像老乡鸡那样做饭 🥢</h1>
+    <p>菜谱文字整理自《老乡鸡菜品溯源报告》（GitHub：Gar-b-age/CookLikeHOC），这里有做菜指南、可以随时查阅的菜品库，还有一张抽卡食堂等你来玩——抽到什么，今天就做什么！</p>
+    <div class="stats">
+      <div><b id="st-dish">326</b><span>道菜谱</span></div>
+      <div><b id="st-cat">15</b><span>个分类</span></div>
+      <div><b>24</b><span>道 SSR 招牌</span></div>
+      <div><b id="st-collect">0</b><span>已收集</span></div>
+    </div>
+  </div>
+
+  <div class="warn">
+    <div class="ic">⚠️</div>
+    <div>
+      <b>读谱前必看：这是「门店配方」不是「家常菜谱」</b><br>
+      本库菜谱源自老乡鸡门店与中央厨房的出品标准，克重常按大批量计算（例如 575g 鸡蛋液、1800g 西红柿块）。<b>在家做请先按比例缩小</b>——例如 ÷10，即 58g 蛋液、180g 番茄。配方里的自制酱料（剁椒酱、葱油、豉油汁等）可在「菜品库 → 配料」分类找到复刻方法。
+    </div>
+  </div>
+
+  <div class="section-title"><h2>🧑‍🍳 新手下厨三步走</h2><span>把任何菜谱变成现实的最小方法论</span></div>
+  <div class="guide-grid">
+    <div class="guide-item"><h3><span class="n">1</span>备料先行</h3>
+      <p>动火之前把一切准备好：葱姜蒜切好、肉菜洗净切块、酱料汁按比例兑好。专业厨房叫「预加工」，这一步做扎实，炒菜时才不会手忙脚乱、糊锅毁菜。</p>
+    </div>
+    <div class="guide-item"><h3><span class="n">2</span>热锅凉油</h3>
+      <p>锅要烧到冒轻烟再下油，油热后再下料——「热锅凉油」是中式炒菜不粘锅的第一秘诀。蒸菜则要等水烧开上汽再入锅，时间从「上汽」开始算。</p>
+    </div>
+    <div class="guide-item"><h3><span class="n">3</span>火候即节奏</h3>
+      <p>大火快炒锁水分（绿叶菜、肉丝），中火煎制（鸡排、鱼块），小火慢炖出胶质（鸡汤、牛腩）。菜谱里写「煸炒至微黄」「炖 40 分钟」都是在告诉你节奏，不是摆设。</p>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>🧂 调味速查</h2><span>盐糖酱醋的正确用法</span></div>
+  <div class="guide-grid">
+    <div class="guide-item"><h3>🧂 盐</h3>
+      <p>咸味之王，约占总食材重量 0.8%~1.2%（1 斤菜约 4~6g 盐）。分次加，出锅前尝一下再补。</p>
+    </div>
+    <div class="guide-item"><h3>🍯 糖</h3>
+      <p>不是只做甜菜才放。一小撮糖能提鲜、柔和咸味、让红烧菜亮泽。糖醋类：糖 : 醋 ≈ 1 : 1 起步。</p>
+    </div>
+    <div class="guide-item"><h3>🍶 酱油</h3>
+      <p>生抽提鲜、老抽上色。炒菜出锅前淋一圈生抽最香；炖菜里酱油要早点下，煮出酱香。</p>
+    </div>
+    <div class="guide-item"><h3>🍋 醋</h3>
+      <p>高温爆香去腥（锅边淋醋），出锅前加保酸香。酸辣口（如酸辣土豆丝）用陈醋或白醋更冲。</p>
+    </div>
+    <div class="guide-item"><h3>🌶️ 辣</h3>
+      <p>干辣椒炸香出糊辣，鲜小米辣给鲜辣，剁椒给发酵的酸辣。本库「香辣 / 麻辣」菜可按自己耐受力减量。</p>
+    </div>
+    <div class="guide-item"><h3>🥄 勾芡</h3>
+      <p>水淀粉（玉米淀粉:水 ≈ 1:2）出锅前少量多次淋入，让汤汁挂住食材。汤汁收浓即可，别勾成浆糊。</p>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>🗂️ 分类攻略</h2><span>点击分类直接进菜品库</span></div>
+  <div class="cat-guide" id="cat-guide"></div>
+
+  <div class="section-title"><h2>🌟 今日推荐</h2><span>不知道吃什么？抽一抽，或换一批</span></div>
+  <div class="today-list" id="today-list"></div>
+  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn ghost" onclick="todayRandom()">🔄 换一批</button>
+    <button class="btn primary" onclick="switchView('gacha')">🎴 去抽卡食堂抽一道</button>
+  </div>
+
+  <div class="section-title"><h2>🪜 新手第一道菜</h2><span>从简单的开始，建立信心</span></div>
+  <div class="today-list" id="starter-list"></div>
+</section>
+
+<!-- ================= 菜品库 ================= -->
+<section id="view-library" class="view">
+  <div class="section-title"><h2>🥘 菜品库</h2><span>共 <b id="lib-total">0</b> 道 · 随时查阅 · 点击卡片看完整菜谱</span></div>
+  <div class="lib-tools">
+    <div class="searchbox">🔍<input id="lib-search" placeholder="搜索菜名，如：鸡汤 / 土豆 / 排骨…" oninput="renderLibrary()"></div>
+    <div class="lib-filters" id="lib-cats"></div>
+    <div class="lib-filters" id="lib-filters2" style="margin-top:4px"></div>
+    <select class="sel" id="lib-sort" onchange="renderLibrary()">
+      <option value="cat">按分类排序</option>
+      <option value="time">耗时从短到长</option>
+      <option value="rare">稀有度从高到低</option>
+      <option value="diff">难度进阶优先</option>
+    </select>
+  </div>
+  <div class="grid" id="lib-grid"></div>
+</section>
+
+<!-- ================= 抽卡 ================= -->
+<section id="view-gacha" class="view">
+  <div class="section-title"><h2>🎴 抽卡食堂</h2><span>抽到什么，今天就做什么！</span></div>
+
+  <div class="gacha-top">
+    <div class="gstat gold"><div class="lab">💰 鸡票</div><div class="val" id="g-money">0</div><div class="sub">单抽 100 · 十连 900</div></div>
+    <div class="gstat"><div class="lab">📚 图鉴收集</div><div class="val" id="g-album">0/326</div><div class="sub">重复卡自动折回鸡票</div></div>
+    <div class="gstat"><div class="lab">🛡️ SSR 保底</div><div class="val" id="g-pity">0</div><div class="sub">累计 80 抽必出 SSR</div></div>
+    <div class="gstat"><div class="lab">🎁 每日免费</div><div class="val" id="g-free">1 次</div><div class="sub">每天刷新 1 次免费单抽</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <b style="font-size:15px">📋 卡池规则</b>
+    <div class="rates">
+      <div class="r ssr"><b>SSR</b>4% · 招牌硬菜</div>
+      <div class="r sr"><b>SR</b>12% · 经典名菜</div>
+      <div class="r r"><b>R</b>34% · 家常好味</div>
+      <div class="r n"><b>N</b>50% · 快手小菜</div>
+    </div>
+    <div style="font-size:12.5px;color:var(--ink2);margin-top:10px">
+      十连必得至少 1 张 SR 以上；累计 80 抽未出 SSR 则第 80 抽必出（保底计数不清零，抽到即重置）。抽到的卡自动记入图鉴，重复卡按 SSR 500 / SR 200 / R 80 / N 30 鸡票折返。
+    </div>
+  </div>
+
+  <div class="gacha-stage">
+    <h2>🍚 抽卡食堂</h2>
+    <div class="sub">今日大厨菜单 · 单抽 / 十连 / 免费抽</div>
+    <div class="gacha-btns">
+      <button class="btn gold" onclick="doPull(1)">🎫 单抽一次<span class="cost">消耗 100 鸡票</span></button>
+      <button class="btn primary" onclick="doPull(10)">🎰 十连抽取<span class="cost">消耗 900 鸡票 · 必出 SR+</span></button>
+      <button class="btn ghost" onclick="doFree()">🎁 每日免费单抽<span class="cost" id="free-cost">今日剩余 1 次</span></button>
+    </div>
+    <div class="free-note" id="free-note"></div>
+  </div>
+
+  <div class="recent-title"><h2 style="font-size:18px">🕘 最近抽到的菜</h2><span style="color:var(--ink2);font-size:12.5px">点击可查看菜谱</span></div>
+  <div class="recent" id="recent"></div>
+
+  <div class="section-title"><h2>📖 我的图鉴</h2><span id="album-detail"></span></div>
+  <div class="album" id="album"></div>
+</section>
+</main>
+
+<div class="mask" id="mask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"><div id="drawer-body"></div></aside>
+
+<div class="gacha-mask" id="gacha-mask">
+  <div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div><div class="beam b4"></div><div class="beam b5"></div>
+  <div class="reveal-card" id="reveal-card">
+    <div class="face front"><div class="q">❓</div><div class="qt">今日菜谱</div></div>
+    <div class="face back" id="reveal-back"></div>
+  </div>
+  <div class="reveal-info" id="reveal-info"></div>
+  <div class="reveal-btns" id="reveal-btns" style="display:none"></div>
+  <div class="ten-pips" id="ten-pips"></div>
+</div>
+
+<div id="toast"></div>
+<footer>数据来源：<a href="https://github.com/Gar-b-age/CookLikeHOC" target="_blank">Gar-b-age/CookLikeHOC</a>（文字整理自《老乡鸡菜品溯源报告》）· 非官方项目 · 本地离线可用</footer>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+/* ================= 常量与数据 ================= */
+var DATA = window.DISH_DATA || [];
+var CAT_KEYS = ['staple','cold','braised','breakfast','soup','stirfry','stew','fried','roast','blanched','hotpot','claypot','steamed','drink','sauce'];
+var CAT_EMOJI = {staple:'🍚',cold:'🥗',braised:'🍖',breakfast:'🥟',soup:'🍲',stirfry:'🔥',stew:'🍲',fried:'🍗',roast:'🍢',blanched:'🥬',hotpot:'🫕',claypot:'🫕',steamed:'♨️',drink:'🥤',sauce:'🧂'};
+var CAT_LABEL = {staple:'主食',cold:'凉拌',braised:'卤菜',breakfast:'早餐',soup:'汤',stirfry:'炒菜',stew:'炖菜',fried:'炸品',roast:'烤类',blanched:'烫菜',hotpot:'煮锅',claypot:'砂锅菜',steamed:'蒸菜',drink:'饮品',sauce:'配料'};
+var RARE_ORDER = ['SSR','SR','R','N'];
+var RARE_NAME = {SSR:'招牌硬菜',SR:'经典名菜',R:'家常好味',N:'快手小菜'};
+var PITY_LIMIT = 80;
+var POOL = DATA.filter(function(d){ return !d.isSauce; }); // 卡池：配料不参与抽卡
+var POOL_BY_RARE = {};
+RARE_ORDER.forEach(function(r){ POOL_BY_RARE[r] = POOL.filter(function(d){ return d.rare === r; }); });
+
+var CAT_GUIDE = {
+  stirfry:{e:'🔥', t:'猛火快炒是灵魂', d:'油温上来再下料，动作快、锅气足。门店的 180℃ 是标准，家用中大火即可，青菜断生就出锅。'},
+  steamed:{e:'♨️', t:'上汽再蒸，火候定成败', d:'蒸柜/蒸锅上汽后计时；鱼、蛋要嫩就大火短蒸，扣肉、粉蒸肉要软烂就久蒸。水要一次加够。'},
+  claypot:{e:'🫕', t:'砂锅的温柔', d:'砂锅聚热慢、保温久，适合米线、煲仔、盐焗。小火慢煨，汤汁越收越浓，别大火猛烧防裂锅。'},
+  staple:{e:'🍚', t:'一饭一面皆功夫', d:'面条沸水下锅、点两次凉水；盖饭的灵魂在浇头和酱汁的配比，汤面则是汤底定乾坤。'},
+  breakfast:{e:'🥟', t:'早餐快而全', d:'包子馒头靠发酵和二次醒发；粥要现熬现喝；油条春卷这类炸物讲究油温 180℃ 左右、复炸更脆。'},
+  stew:{e:'🍲', t:'慢炖出胶质', d:'先煸炒出香再加水，水量一次加足，小火盖盖慢炖。牛腩、鸡块炖到筷子能轻松戳透再收汁。'},
+  soup:{e:'🍲', t:'鸡汤三件事', d:'选老母鸡、冷水下锅、小火慢吊。浮沫要撇净，盐最后放，一锅清亮鲜甜的汤就成了。'},
+  braised:{e:'🍖', t:'卤味靠老汤与耐心', d:'卤料先炒香再卤，大火烧开转小火浸卤，关火浸泡更入味。卤完的汤滤净冷藏，就是下次的「老卤」。'},
+  fried:{e:'🍗', t:'外酥里嫩的温度游戏', d:'鸡排鸡腿先腌后炸；第一遍 160℃ 炸熟，第二遍 190℃ 复炸 30 秒逼油增脆。控油纸吸干更利落。'},
+  cold:{e:'🥗', t:'凉拌的清爽密码', d:'食材焯水后过凉水才脆；料汁（蒜、醋、香油、辣椒油）先拌汁后拌菜；鸡丝、凤爪类提前冰镇更弹。'},
+  blanched:{e:'🥬', t:'白灼/烫菜吃本味', d:'水开加一点盐和油再烫菜，颜色碧绿；捞出立刻过凉或拌葱油，锁住脆嫩与光泽。'},
+  hotpot:{e:'🫕', t:'煮锅一锅鲜', d:'酸菜鱼、水煮肉这类，底料炒香→加汤→下主料→最后淋热油激香。顺序对了，一锅成席。'},
+  roast:{e:'🍢', t:'烤的焦香', d:'烤肠这类先划刀防爆，中小火慢烤受热均匀，刷油/翻面勤快些，边缘微焦最香。'},
+  drink:{e:'🥤', t:'饮品也有讲究', d:'豆浆现磨要煮透去豆腥；奶茶糖浆自己熬；酒酿、银耳羹小火慢煮，甜度随喜调整。'},
+  sauce:{e:'🧂', t:'酱料是菜的灵魂', d:'老乡鸡的招牌菜大多靠自制冷蘸料/酱料。剁椒酱、葱油、豉油汁这类复刻好了，一道菜的味道就成了一半。'}
+};
+
+/* ================= 存储 ================= */
+var store = {
+  get:function(k, def){ try{ var v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } },
+  set:function(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+var INITIAL_MONEY = 3000;
+var DAILY_BONUS = 300;
+var state = {
+  money: store.get('clh_money', INITIAL_MONEY),
+  album: store.get('clh_album', {}),   // name -> true
+  pity: store.get('clh_pity', 0),
+  freeDate: store.get('clh_free', ''),
+  lastDaily: store.get('clh_daily', ''),
+  recent: store.get('clh_recent', []),
+  fav: store.get('clh_fav', [])
+};
+function saveState(){ store.set('clh_money', state.money); store.set('clh_album', state.album); store.set('clh_pity', state.pity); store.set('clh_free', state.freeDate); store.set('clh_daily', state.lastDaily); store.set('clh_recent', state.recent); store.set('clh_fav', state.fav); }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2200); }
+function imgPath(d){ return d.img ? 'images/' + d.img : ''; }
+function dishEmoji(d){ return CAT_EMOJI[d.catKey] || '🍽️'; }
+function imgFallback(el, emoji){ var ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = emoji; el.replaceWith(ph); }
+function imgFallbackE(el, emoji){ var ph = document.createElement('div'); ph.className = 'e'; ph.textContent = emoji; el.replaceWith(ph); }
+function rareBadge(r){ return '<span class="badge ' + r.toLowerCase() + '">' + r + '</span>'; }
+function diffBadge(d){ return '<span class="badge diff">' + esc(d.diff) + '</span>'; }
+function catBadge(d){ return '<span class="badge cat">' + CAT_EMOJI[d.catKey] + ' ' + esc(d.cat) + '</span>'; }
+function timeTxt(d){ return d.mins >= 60 ? Math.round(d.mins/60*10)/10 + ' 小时' : d.mins + ' 分钟'; }
+function findDish(name){ return DATA.find(function(d){ return d.name === name; }); }
+
+/* ================= 视图切换 ================= */
+function switchView(v){
+  ['guide','library','gacha'].forEach(function(x){
+    $('view-' + x).classList.toggle('on', x === v);
+    $('tab-' + x).classList.toggle('on', x === v);
+  });
+  if (v === 'library') renderLibrary();
+  if (v === 'gacha') renderGacha();
+  window.scrollTo({top:0});
+}
+
+/* ================= 指南页 ================= */
+function renderGuide(){
+  var cg = $('cat-guide'); cg.innerHTML = '';
+  CAT_KEYS.forEach(function(k){
+    var g = CAT_GUIDE[k];
+    var cnt = DATA.filter(function(d){ return d.catKey === k; }).length;
+    var el = document.createElement('div');
+    el.className = 'cg';
+    el.innerHTML = '<h4>' + g.e + ' ' + esc(CAT_LABEL[k]) + ' <span class="cnt">' + cnt + ' 道</span></h4><p>' + esc(g.d) + '</p>';
+    el.onclick = function(){ switchView('library'); setCatFilter(k); };
+    cg.appendChild(el);
+  });
+  todayRandom();
+  renderStarters();
+  $('st-dish').textContent = DATA.length;
+  $('st-cat').textContent = Object.keys(CAT_LABEL).length;
+}
+function renderStarters(){
+  var starters = ['西红柿炒鸡蛋','酸辣土豆丝','清炒菜心','虾仁蒸鸡蛋','青椒炒鸡蛋','家常土豆片'];
+  var box = $('starter-list'); box.innerHTML = '';
+  starters.forEach(function(n){
+    var d = findDish(n); if (!d) return;
+    box.appendChild(dishRow(d));
+  });
+}
+function todayRandom(){
+  var n = 3, box = $('today-list'); box.innerHTML = '';
+  var picked = [];
+  while (picked.length < n && picked.length < POOL.length){
+    var d = POOL[Math.floor(Math.random()*POOL.length)];
+    if (picked.indexOf(d.name) < 0){ picked.push(d.name); box.appendChild(dishRow(d)); }
+  }
+}
+function dishRow(d){
+  var el = document.createElement('div');
+  el.className = 'dish-row';
+  var em = dishEmoji(d);
+  var img = d.img ? '<img src="' + imgPath(d) + '" alt="" onerror="imgFallback(this,\'' + em + '\')">' : '<div class="ph">' + em + '</div>';
+  el.innerHTML = img +
+    '<div class="info"><div class="name">' + esc(d.name) + '</div>' +
+    '<div class="meta">' + rareBadge(d.rare) + catBadge(d) + diffBadge(d) + '<span>⏱ ' + timeTxt(d) + '</span></div></div>';
+  el.onclick = function(){ openDish(d); };
+  return el;
+}
+
+/* ================= 菜品库 ================= */
+var libState = { cat:'all', rare:'all', diff:'all', onlyFav:false };
+function setCatFilter(k){ libState.cat = k; renderLibrary(); window.scrollTo({top:0}); }
+function renderLibrary(){
+  // 分类 chips
+  var cats = $('lib-cats'); 
+  var html = '<button class="chip' + (libState.cat==='all'?' on':'') + '" onclick="libState.cat=\'all\';renderLibrary()">全部</button>';
+  CAT_KEYS.forEach(function(k){
+    html += '<button class="chip' + (libState.cat===k?' on':'') + '" onclick="libState.cat=\'' + k + '\';renderLibrary()">' + CAT_EMOJI[k] + ' ' + CAT_LABEL[k] + '</button>';
+  });
+  cats.innerHTML = html;
+  // 二级筛选：稀有度 / 难度 / 收藏
+  var f2 = $('lib-filters2');
+  var h2 = '';
+  ['all','SSR','SR','R','N'].forEach(function(r){
+    h2 += '<button class="chip small' + (libState.rare===r?' on':'') + '" onclick="libState.rare=\'' + r + '\';renderLibrary()">' + (r==='all'?'全部稀有度':r) + '</button>';
+  });
+  h2 += '<span style="width:2px;background:var(--line);display:inline-block;height:18px;margin:0 4px"></span>';
+  ['all','简单','入门','进阶'].forEach(function(dd){
+    h2 += '<button class="chip small' + (libState.diff===dd?' on':'') + '" onclick="libState.diff=\'' + dd + '\';renderLibrary()">' + (dd==='all'?'全部难度':dd) + '</button>';
+  });
+  h2 += '<span style="width:2px;background:var(--line);display:inline-block;height:18px;margin:0 4px"></span>';
+  h2 += '<button class="chip small' + (libState.onlyFav?' on':'') + '" onclick="libState.onlyFav=!libState.onlyFav;renderLibrary()">❤️ 想做的菜</button>';
+  f2.innerHTML = h2;
+  // 过滤
+  var q = ($('lib-search').value || '').trim().toLowerCase();
+  var list = DATA.filter(function(d){
+    if (libState.cat !== 'all' && d.catKey !== libState.cat) return false;
+    if (libState.rare !== 'all' && d.rare !== libState.rare) return false;
+    if (libState.diff !== 'all' && d.diff !== libState.diff) return false;
+    if (libState.onlyFav && state.fav.indexOf(d.name) < 0) return false;
+    if (q && d.name.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  // 排序
+  var sort = $('lib-sort').value;
+  list.sort(function(a,b){
+    if (sort === 'time') return a.mins - b.mins;
+    if (sort === 'rare') return RARE_ORDER.indexOf(a.rare) - RARE_ORDER.indexOf(b.rare);
+    if (sort === 'diff') return ({'简单':0,'入门':1,'进阶':2}[a.diff]||0) - ({'简单':0,'入门':1,'进阶':2}[b.diff]||0);
+    var ca = CAT_KEYS.indexOf(a.catKey), cb = CAT_KEYS.indexOf(b.catKey);
+    return ca === cb ? a.name.localeCompare(b.name, 'zh') : ca - cb;
+  });
+  $('lib-total').textContent = DATA.length;
+  var grid = $('lib-grid'); grid.innerHTML = '';
+  if (!list.length){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="big">🍳</div>没有找到匹配的菜谱<br><span style="font-size:13px">换个关键词或筛选条件试试</span></div>';
+    return;
+  }
+  list.forEach(function(d){ grid.appendChild(dishCard(d)); });
+}
+function dishCard(d){
+  var el = document.createElement('div');
+  el.className = 'dcard';
+  var isFav = state.fav.indexOf(d.name) >= 0;
+  var em = dishEmoji(d);
+  var img = d.img ? '<img src="' + imgPath(d) + '" alt="" loading="lazy" onerror="imgFallback(this,\'' + em + '\')">' : '<div class="ph">' + em + '</div>';
+  el.innerHTML = '<div class="pic">' + img + '<span class="rb">' + rareBadge(d.rare) + '</span>' +
+    '<span class="fav" onclick="event.stopPropagation();toggleFav(\'' + esc(d.name).replace(/'/g,"\\'") + '\')">' + (isFav?'❤️':'🤍') + '</span></div>' +
+    '<div class="body"><div class="name">' + esc(d.name) + '</div>' +
+    '<div class="meta">' + catBadge(d) + diffBadge(d) + '<span>⏱ ' + timeTxt(d) + '</span></div></div>';
+  el.onclick = function(){ openDish(d); };
+  return el;
+}
+function toggleFav(name){
+  var i = state.fav.indexOf(name);
+  if (i >= 0) state.fav.splice(i,1); else state.fav.push(name);
+  saveState(); renderLibrary();
+  toast(i >= 0 ? '已取消收藏' : '❤️ 已加入「想做的菜」');
+}
+
+/* ================= 详情抽屉 ================= */
+var openDishObj = null;
+function openDish(d){
+  openDishObj = d;
+  var body = $('drawer-body');
+  var isFav = state.fav.indexOf(d.name) >= 0;
+  var em = dishEmoji(d);
+  var img = d.img ? '<img src="' + imgPath(d) + '" alt="" onerror="imgFallback(this,\'' + em + '\')">' : '<div class="ph">' + em + '</div>';
+  var h = '<div class="dtop">' + img + '<button class="close" onclick="closeDrawer()">✕</button></div>';
+  h += '<div class="dbody"><h2>' + esc(d.name) + '</h2>';
+  h += '<div class="tags">' + rareBadge(d.rare) + '<span class="badge ssr" style="background:#eef6ec;color:#267a47;border-color:#b5e3c6">' + RARE_NAME[d.rare] + '</span>' + catBadge(d) + diffBadge(d) + '<span class="badge n">⏱ ' + timeTxt(d) + '</span></div>';
+  h += '<button class="btn ghost favbtn" onclick="toggleFavDrawer()">' + (isFav ? '❤️ 已收藏（想做的菜）' : '🤍 收藏到「想做的菜」') + '</button>';
+  // 原料
+  if (d.ings && d.ings.length){
+    h += '<h3>' + (d.isSauce ? '🧂 已知成分' : '🥬 原料') + '</h3><ul class="ings">';
+    d.ings.forEach(function(x){ h += '<li>' + esc(x.replace(/^\[|\]$/g,'').replace(/\]\(.*$/,'')) + '</li>'; });
+    h += '</ul>';
+  }
+  // 步骤
+  if (d.steps && d.steps.length){
+    h += '<h3>👨‍🍳 步骤</h3>';
+    d.steps.forEach(function(g, gi){
+      if (g.h) h += '<div class="step-group"><div class="gh">' + esc(g.h) + '</div>';
+      g.items.forEach(function(s, si){
+        h += '<div class="step-line" onclick="this.classList.toggle(\'done\')"><span class="sn">' + (si+1) + '</span><span class="st">' + esc(s) + '</span></div>';
+      });
+      if (g.h) h += '</div>';
+    });
+  }
+  if (d.note) h += '<div class="note-box">💡 ' + esc(d.note) + '</div>';
+  if (d.isSauce) h += '<div class="note-box" style="margin-top:10px">🧂 本条目为酱料 / 底料配方，多用于搭配菜品，可依据个人口味调整配比。</div>';
+  h += '<div style="font-size:11.5px;color:var(--ink2);margin-top:22px">数据整理自《老乡鸡菜品溯源报告》（Gar-b-age/CookLikeHOC），门店配方请按比例缩放。</div>';
+  h += '</div>';
+  body.innerHTML = h;
+  $('mask').classList.add('on');
+  $('drawer').classList.add('on');
+}
+function toggleFavDrawer(){
+  if (!openDishObj) return;
+  toggleFav(openDishObj.name);
+  openDish(openDishObj);
+}
+function closeDrawer(){ $('mask').classList.remove('on'); $('drawer').classList.remove('on'); }
+
+/* ================= 抽卡系统 ================= */
+function rollOne(){
+  // 纯概率（无保底）
+  var r = Math.random() * 100;
+  if (r < 4) return 'SSR';
+  if (r < 16) return 'SR';
+  if (r < 50) return 'R';
+  return 'N';
+}
+function drawOneCard(){
+  // 逐张抽取：先累计保底，达到阈值强制出 SSR
+  state.pity += 1;
+  var r = state.pity >= PITY_LIMIT ? 'SSR' : rollOne();
+  if (r === 'SSR') state.pity = 0;
+  return r;
+}
+function pickDish(rare){
+  var pool = POOL_BY_RARE[rare];
+  if (!pool || !pool.length) pool = POOL;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function accountCard(res){
+  // 入账：图鉴 / 重复折返 / 最近记录；返回折返鸡票数
+  var name = res.dish.name;
+  var g = 0;
+  if (state.album[name]){
+    g = {SSR:500,SR:200,R:80,N:30}[res.rare] || 0;
+  } else {
+    state.album[name] = true;
+    res.isNew = true;
+  }
+  state.recent.unshift({ name:name, rare:res.rare, new:res.isNew });
+  if (state.recent.length > 24) state.recent.pop();
+  return g;
+}
+function doPull(n){
+  n = n === 10 ? 10 : 1;
+  var cost = n === 10 ? 900 : 100;
+  if (state.money < cost){ toast('鸡票不足，先抽每日免费或看看图鉴吧 😢'); return; }
+  state.money -= cost;
+  var results = [];
+  var hasSR = false, gained = 0;
+  for (var i = 0; i < n; i++){
+    var r = drawOneCard();
+    var res = { dish: pickDish(r), rare: r, isNew: false };
+    if (r === 'SR' || r === 'SSR') hasSR = true;
+    gained += accountCard(res);
+    results.push(res);
+  }
+  // 十连保底：若一抽都没有 SR+，最后一张强制替换为 SR
+  if (n === 10 && !hasSR){
+    var old = results[9];
+    var srRes = { dish: pickDish('SR'), rare: 'SR', isNew: false };
+    // 回滚旧卡账目
+    var oi = -1;
+    for (var j = 0; j < state.recent.length; j++){ if (state.recent[j].name === old.dish.name){ oi = j; break; } }
+    if (oi >= 0) state.recent.splice(oi, 1);
+    if (state.album[old.dish.name]) delete state.album[old.dish.name];
+    // 入新卡账目
+    gained += accountCard(srRes);
+    results[9] = srRes;
+  }
+  state.money += gained;
+  saveState();
+  renderGachaStats();
+  if (gained) toast('重复卡折返 +' + gained + ' 鸡票');
+  playGacha(results);
+}
+function doFree(){
+  var today = todayStr();
+  if (state.freeDate === today){ toast('今天的免费抽已经用掉啦，明天再来 🎁'); return; }
+  state.freeDate = today;
+  var r = drawOneCard();
+  var res = { dish: pickDish(r), rare: r, isNew: false };
+  var gained = accountCard(res);
+  state.money += gained;
+  saveState();
+  renderGachaStats();
+  if (gained) toast('重复卡折返 +' + gained + ' 鸡票');
+  playGacha([res]);
+}
+function renderGachaStats(){
+  var owned = Object.keys(state.album).length;
+  $('g-money').textContent = state.money;
+  $('g-album').textContent = owned + '/' + POOL.length;
+  $('g-pity').textContent = state.pity + ' / ' + PITY_LIMIT;
+  var today = todayStr();
+  var freeLeft = state.freeDate === today ? 0 : 1;
+  $('g-free').textContent = freeLeft + ' 次';
+  $('free-cost').textContent = '今日剩余 ' + freeLeft + ' 次';
+  $('free-note').textContent = state.freeDate === today ? '今日免费抽已用完，明天 0 点刷新' : '今日免费抽可用，点击领取！';
+  $('lib-count').textContent = DATA.length;
+  var newCnt = state.recent.filter(function(r){ return r.new; }).length;
+  $('gacha-new').textContent = newCnt ? ' NEW' : '';
+  $('st-collect').textContent = owned;
+  renderRecent();
+  renderAlbum();
+}
+function renderRecent(){
+  var box = $('recent');
+  if (!state.recent.length){ box.innerHTML = '<div style="grid-column:1/-1;color:var(--ink2);font-size:13.5px;padding:10px 0">还没有抽过卡，去抽卡食堂试试手气吧 🎴</div>'; return; }
+  box.innerHTML = '';
+  state.recent.forEach(function(r){
+    var d = findDish(r.name); if (!d) return;
+    var el = document.createElement('div');
+    el.className = 'rcard ' + r.rare.toLowerCase();
+    var em = dishEmoji(d);
+    var img = d.img ? '<img src="' + imgPath(d) + '" style="width:100%;height:64px;object-fit:cover;border-radius:9px" onerror="imgFallbackE(this,\'' + em + '\')">' : '<div class="e">' + em + '</div>';
+    el.innerHTML = img + '<div class="n">' + esc(r.name) + '</div><div class="t">' + (r.new ? '✨ NEW' : r.rare) + '</div>';
+    el.onclick = function(){ openDish(findDish(r.name)); };
+    box.appendChild(el);
+  });
+}
+function renderAlbum(){
+  var detail = $('album-detail');
+  var owned = Object.keys(state.album).length;
+  detail.textContent = '已收集 ' + owned + ' / ' + POOL.length + ' 道（' + Math.round(owned/POOL.length*100) + '%）';
+  var box = $('album'); box.innerHTML = '';
+  RARE_ORDER.forEach(function(r){
+    var group = document.createElement('div');
+    group.style.cssText = 'grid-column:1/-1;margin-top:6px';
+    group.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:8px">' + rareBadge(r) + ' ' + esc(RARE_NAME[r]) + ' <span style="color:var(--ink2);font-weight:600;font-size:12px">' + POOL_BY_RARE[r].length + ' 道</span></div>';
+    box.appendChild(group);
+    POOL_BY_RARE[r].forEach(function(d){
+      var have = !!state.album[d.name];
+      var el = document.createElement('div');
+      el.className = 'ac' + (have ? '' : ' locked');
+      el.innerHTML = '<span class="rk">' + r + '</span><div class="e">' + dishEmoji(d) + '</div><div class="n">' + esc(d.name) + '</div>';
+      el.title = (have ? '已收集' : '未收集') + ' · ' + d.name;
+      el.onclick = function(){ if (have) openDish(d); };
+      box.appendChild(el);
+    });
+  });
+}
+function renderGacha(){ renderGachaStats(); }
+
+/* ================= 抽卡动画 ================= */
+var animSkip = false;
+function playGacha(results){
+  var mask = $('gacha-mask');
+  var topRare = results.reduce(function(a,b){ return RARE_ORDER.indexOf(b.rare) < RARE_ORDER.indexOf(a) ? b.rare : a; }, 'N');
+  mask.className = 'gacha-mask on ' + (topRare === 'SSR' ? 'ssr' : (topRare === 'SR' ? 'sr' : ''));
+  var card = $('reveal-card'), back = $('reveal-back'), info = $('reveal-info'), btns = $('reveal-btns'), pips = $('ten-pips');
+  animSkip = false;
+  var i = 0;
+  function showOne(idx, done){
+    var res = results[idx];
+    var d = res.dish;
+    var em = dishEmoji(d);
+    var img = d.img ? '<img src="' + imgPath(d) + '" onerror="imgFallback(this,\'' + em + '\')">' : '<div class="ph">' + em + '</div>';
+    back.innerHTML = img + '<div class="nm">' + esc(d.name) + '</div><div class="rk">' + rareBadge(res.rare) + ' · ' + esc(RARE_NAME[res.rare]) + '</div>';
+    info.innerHTML = '';
+    btns.style.display = 'none';
+    card.classList.remove('flip');
+    // 翻面
+    setTimeout(function(){
+      card.classList.add('flip');
+      mask.className = 'gacha-mask on ' + (res.rare === 'SSR' ? 'ssr' : (res.rare === 'SR' ? 'sr' : ''));
+      info.innerHTML = (res.isNew ? '<div class="new">✨ 图鉴新增 ✨</div>' : '<div class="new" style="opacity:.55">已收集（重复卡折返鸡票）</div>') +
+        '<div class="nm">' + esc(d.name) + '</div><div class="rate">' + rareBadge(res.rare) + ' · ' + esc(RARE_NAME[res.rare]) + ' · ' + catBadge(d) + '</div>';
+      setTimeout(done, 760);
+    }, 240);
+  }
+  function next(){
+    if (i >= results.length) return finish();
+    if (animSkip){ i = results.length; return finish(); }
+    var idx = i; i++;
+    var pip = pips.children[idx];
+    if (pip) pip.classList.add('hit');
+    showOne(idx, function(){
+      setTimeout(next, idx === results.length - 1 ? 260 : 320);
+    });
+  }
+  function finish(){
+    var top = results.slice().sort(function(a,b){ return RARE_ORDER.indexOf(a.rare) - RARE_ORDER.indexOf(b.rare); })[0];
+    var d = top.dish;
+    btns.style.display = 'flex';
+    btns.innerHTML = '<button class="btn primary" onclick="closeGacha();openDish(findDish(\'' + esc(d.name).replace(/'/g,"\\'") + '\'))">📖 查看菜谱</button>' +
+      '<button class="btn ghost" onclick="closeGacha()">关闭</button>' +
+      '<button class="btn gold" onclick="closeGacha();doPull(' + (results.length === 10 ? 10 : 1) + ')">再抽一次</button>';
+    pips.innerHTML = '';
+  }
+  // 十连 pips
+  if (results.length === 10){
+    pips.innerHTML = '';
+    for (var k = 0; k < 10; k++) pips.innerHTML += '<div class="pip">?</div>';
+    btns.innerHTML = '<button class="btn ghost" onclick="animSkip=true">⏩ 跳过动画</button>';
+    btns.style.display = 'flex';
+  } else {
+    pips.innerHTML = '';
+  }
+  next();
+}
+function closeGacha(){ var m = $('gacha-mask'); m.classList.remove('on'); m.className = 'gacha-mask'; animSkip = false; renderGachaStats(); }
+
+/* ================= 每日签到 ================= */
+function dailyCheck(){
+  var today = todayStr();
+  if (state.lastDaily !== today){
+    state.lastDaily = today;
+    state.money += DAILY_BONUS;
+    saveState();
+    toast('☀️ 每日签到 +' + DAILY_BONUS + ' 鸡票');
+  }
+}
+
+/* ================= 启动 ================= */
+window.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+renderGuide();
+dailyCheck();
+renderGachaStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb26b"/>
+      <stop offset="1" stop-color="#ff6b6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="45" cy="45" r="70" fill="rgba(255,255,255,0.10)"/>
+  <circle cx="365" cy="265" r="95" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="330" cy="55" r="22" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="70" cy="255" r="16" fill="rgba(255,255,255,0.10)"/>
+  <circle cx="200" cy="130" r="86" fill="rgba(255,255,255,0.16)"/>
+  <text x="200" y="146" font-size="104" text-anchor="middle" dominant-baseline="middle"
+        font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">🍖</text>
+  <rect x="55" y="226" rx="16" width="290" height="40" fill="rgba(255,255,255,0.92)"/>
+  <text x="200" y="253" font-size="18" font-weight="700" text-anchor="middle" fill="#4a3220"
+        font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">黄瓜炒红肠</text>
+</svg>
